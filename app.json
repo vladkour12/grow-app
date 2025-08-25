@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Galway Sun Sprouts",
+    "slug": "galway-sun-sprouts",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1e293b"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1e293b"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "description": "Microgreens farming management app for Galway Sun Sprouts",
+    "extra": {
+      "eas": {
+        "projectId": "b2e362d9-d9c3-4603-ac64-e285cc9925c3"
+      }
+    }
+  }
+}

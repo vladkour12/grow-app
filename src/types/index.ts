@@ -1,151 +1,110 @@
 export interface Crop {
   id: string;
   name: string;
-  type: 'microgreens' | 'herbs' | 'vegetables';
-  quantity: number;
-  daysPlanted: number;
-  daysToHarvest: number;
+  type: 'broccoli' | 'radish' | 'sunflower' | 'pea' | 'wheatgrass' | 'arugula' | 'pea-shoots' | 'basil' | 'beet' | 'kale' | 'mustard' | 'mizuna' | 'mung-bean' | 'lentils' | 'fenugreek' | 'buckwheat' | 'alfalfa' | 'adzuki-bean' | 'dill' | 'lemon-balm' | 'marigold' | 'melon' | 'popcorn' | 'red-amaranth' | 'sorrel' | 'turnip' | 'kohlrabi' | 'komatsuna' | 'lupine';
+  status: 'germination' | 'growing' | 'ready' | 'harvested' | 'failed';
+  plantedDate: Date;
+  expectedHarvestDate?: Date;
+  quantity: number; // seeded amount in grams
+  harvestedQuantity?: number; // actual harvested amount in grams
+  trayId: string;
+  notes?: string;
   createdAt: Date;
-  expectedHarvestDate: Date;
-  status: 'growing' | 'ready' | 'harvested';
-  // Germination tracking
-  germinationStage: 'seeded' | 'sprouted' | 'growing' | 'ready';
-  daysInGermination: number;
-  daysInSprout: number;
-  daysInGrowth: number;
 }
 
 export interface Tray {
   id: string;
   name: string;
-  cropId: string;
-  position: string;
-  status: 'active' | 'inactive';
-  createdAt: Date;
+  status: 'available' | 'active' | 'maintenance';
+  location: string;
+  capacity: number; // in grams
 }
 
 export interface Task {
   id: string;
   title: string;
   description: string;
-  dueDate: Date;
-  status: 'pending' | 'completed';
+  type: 'watering' | 'harvesting' | 'planting' | 'maintenance' | 'delivery';
+  status: 'pending' | 'in-progress' | 'completed';
   priority: 'low' | 'medium' | 'high';
+  assignedTo?: string;
+  dueDate: Date;
+  completedAt?: Date;
   createdAt: Date;
+}
+
+export interface OrderItem {
+  cropType: Crop['type'];
+  quantity: number; // in grams
+  unitPrice: number; // price per 100g
 }
 
 export interface Order {
   id: string;
   customerName: string;
-  items: Array<{
-    cropId: string;
-    quantity: number;
-    price: number;
-  }>;
+  customerId: string;
+  items: OrderItem[];
   totalAmount: number;
+  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled';
   orderDate: Date;
-  deliveryDate: Date;
-  status: 'pending' | 'confirmed' | 'delivered';
+  deliveryDate?: Date;
+  deliveryAddress: string;
+  notes?: string;
 }
 
 export interface Customer {
   id: string;
   name: string;
+  type: 'restaurant' | 'cafe' | 'market' | 'retail';
+  contactPerson: string;
   email: string;
   phone: string;
   address: string;
+  notes?: string;
   createdAt: Date;
+  lastOrderDate?: Date;
 }
 
-export interface RoomCondition {
+export interface Equipment {
   id: string;
-  temperature: number;
-  humidity: number;
-  lightLevel: number;
-  timestamp: Date;
-}
-
-export interface ChatMessage {
-  id: string;
-  message: string;
-  timestamp: Date;
-  isUser: boolean;
+  name: string;
+  type: 'grow-light' | 'fan' | 'heater' | 'humidifier' | 'thermometer' | 'tray';
+  status: 'operational' | 'maintenance' | 'broken';
+  location: string;
+  lastMaintenance?: Date;
+  nextMaintenance?: Date;
+  notes?: string;
 }
 
 export interface Notification {
   id: string;
   title: string;
   message: string;
-  timestamp: Date;
+  type: 'info' | 'warning' | 'success' | 'error';
   isRead: boolean;
-  type: 'info' | 'warning' | 'error' | 'success';
-}
-
-export interface AppState {
-  crops: Crop[];
-  trays: Tray[];
-  tasks: Task[];
-  orders: Order[];
-  customers: Customer[];
-  roomConditions: RoomCondition[];
-  chatMessages: ChatMessage[];
-  notifications: Notification[];
-  
-  // Actions
-  addCrop: (crop: Omit<Crop, 'id' | 'createdAt'>) => void;
-  updateCrop: (id: string, updates: Partial<Crop>) => void;
-  deleteCrop: (id: string) => void;
-  
-  addTray: (tray: Omit<Tray, 'id' | 'createdAt'>) => void;
-  updateTray: (id: string, updates: Partial<Tray>) => void;
-  deleteTray: (id: string) => void;
-  
-  addTask: (task: Omit<Task, 'id' | 'createdAt'>) => void;
-  updateTask: (id: string, updates: Partial<Task>) => void;
-  deleteTask: (id: string) => void;
-  completeTask: (id: string) => void;
-  
-  addOrder: (order: Omit<Order, 'id' | 'orderDate'>) => void;
-  updateOrder: (id: string, updates: Partial<Order>) => void;
-  deleteOrder: (id: string) => void;
-  
-  addCustomer: (customer: Omit<Customer, 'id' | 'createdAt'>) => void;
-  updateCustomer: (id: string, updates: Partial<Customer>) => void;
-  deleteCustomer: (id: string) => void;
-  
-  addRoomCondition: (condition: Omit<RoomCondition, 'id' | 'timestamp'>) => void;
-  
-  addChatMessage: (message: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
-  
-  addNotification: (notification: Omit<Notification, 'id' | 'timestamp'>) => void;
-  markNotificationAsRead: (id: string) => void;
-  clearAllData: () => void;
+  createdAt: Date;
 }
 
 export interface MicrogreenVariety {
   id: string;
   name: string;
   scientificName: string;
-  seedCategory: '🌱' | '🌿' | '🍃' | '🌸'; // Sprouting, Microgreens, Baby Leaves, Edible Flowers
-  difficultyLevel: '⭐' | '⭐⭐' | '⭐⭐⭐'; // Easy, Medium, Difficult
-  seedCountPerGram: number;
-  trayDensity10x20: number; // grams for 10x20 tray
-  sproutInLowTemp: boolean;
-  soakingRequired: boolean;
-  wateringNeeds: '💧' | '💧💧' | '💧💧💧'; // Rare, Moderate, High
-  blackoutDays: number;
-  underLightDays: number;
-  totalGrowingTime: { min: number; max: number; unit: string };
-  taste: string;
-  stemColor: string;
-  leavesColor: string;
-  nutritionalBenefits: string[];
-  optimalTemperature: { min: number; max: number; unit: string };
-  optimalHumidity: { min: number; max: number; unit: string };
-  lightRequirements: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard' | 'Medium-Difficult' | 'Intermediate' | 'Difficult';
+  germinationTime: string;
+  growingTime: string;
+  totalTime: string;
+  optimalTemp: string;
+  optimalHumidity: string;
+  lightNeeds: string;
   waterNeeds: string;
-  difficulty: string;
-  growingNotes: string[];
-  commonUses: string[];
-  imageUrl?: string;
+  notes: string;
+  pricing?: {
+    '500g': { price: number; trays: number; pricePerTray: number };
+    '1kg': { price: number; trays: number; pricePerTray: number };
+  };
+  traySeeding?: {
+    gramsPerTray: number; // grams needed for one 10x20 tray
+    traysPer500g: number;
+    traysPer1kg: number;
+  };
 }

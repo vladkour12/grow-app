@@ -9,81 +9,40 @@ import {
   TextInput,
   Alert,
   Image,
-  Dimensions
+  Dimensions,
 } from 'react-native';
-import { microgreensDatabase } from '../lib/microgreensData';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { commonStyles, COLORS, SPACING, TYPOGRAPHY, BORDER_RADIUS, SHADOWS } from '../styles/common';
 import { MicrogreenVariety } from '../types';
-
-const { width } = Dimensions.get('window');
+import { defaultVarieties } from '../lib/microgreenData';
 
 export default function DatabaseScreen() {
+  const [varieties, setVarieties] = useState<MicrogreenVariety[]>(defaultVarieties);
   const [searchQuery, setSearchQuery] = useState('');
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const [isImagePickerVisible, setIsImagePickerVisible] = useState(false);
-  const [isVarietyDetailsVisible, setIsVarietyDetailsVisible] = useState(false);
-  const [isVarietySelectVisible, setIsVarietySelectVisible] = useState(false);
+  const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [selectedVariety, setSelectedVariety] = useState<MicrogreenVariety | null>(null);
+  const [fullscreenImage, setFullscreenImage] = useState<any>(null);
+  const [isFullscreenVisible, setIsFullscreenVisible] = useState(false);
+  
   const [newVariety, setNewVariety] = useState<Partial<MicrogreenVariety>>({
     name: '',
     scientificName: '',
-    seedCategory: '🌿',
-    difficultyLevel: '⭐',
-    seedCountPerGram: 0,
-    trayDensity10x20: 0,
-    sproutInLowTemp: false,
-    soakingRequired: false,
-    wateringNeeds: '💧💧',
-    blackoutDays: 0,
-    underLightDays: 0,
-    totalGrowingTime: { min: 0, max: 0, unit: 'days' },
-    taste: '',
-    stemColor: '',
-    leavesColor: '',
-    nutritionalBenefits: [],
-    optimalTemperature: { min: 0, max: 0, unit: '°C' },
-    optimalHumidity: { min: 0, max: 0, unit: '%' },
-    lightRequirements: 'Medium',
-    waterNeeds: 'Moderate',
     difficulty: 'Easy',
-    growingNotes: [],
-    commonUses: [],
-    imageUrl: ''
+    germinationTime: '',
+    growingTime: '',
+    totalTime: '',
+    optimalTemp: '',
+    optimalHumidity: '',
+    lightNeeds: 'Medium',
+    waterNeeds: 'Moderate',
+    notes: ''
   });
 
-  const imageOptions = [
-    { name: 'Arugula', url: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400&h=300&fit=crop' },
-    { name: 'Sunflower', url: 'https://images.unsplash.com/photo-1597848212624-a19eb35e2651?w=400&h=300&fit=crop' },
-    { name: 'Basil', url: 'https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?w=400&h=300&fit=crop' },
-    { name: 'Kale', url: 'https://images.unsplash.com/photo-1524179091875-bf99a9a6af57?w=400&h=300&fit=crop' },
-    { name: 'Broccoli', url: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400&h=300&fit=crop' },
-    { name: 'Custom URL', url: 'custom' }
-  ];
-
-  const filteredVarieties = microgreensDatabase.filter(variety =>
+  const filteredVarieties = varieties.filter(variety =>
     variety.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     variety.scientificName.toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  const selectImage = (option: { name: string; url: string }) => {
-    if (option.url === 'custom') {
-      Alert.prompt(
-        'Enter Image URL',
-        'Please enter the URL for your image:',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'OK', onPress: (url) => {
-            if (url) {
-              setNewVariety({ ...newVariety, imageUrl: url });
-            }
-          }}
-        ],
-        'plain-text'
-      );
-    } else {
-      setNewVariety({ ...newVariety, imageUrl: option.url });
-    }
-    setIsImagePickerVisible(false);
-  };
 
   const addVariety = () => {
     if (!newVariety.name || !newVariety.scientificName) {
@@ -93,461 +52,424 @@ export default function DatabaseScreen() {
 
     const variety: MicrogreenVariety = {
       id: Date.now().toString(),
-      name: newVariety.name!,
-      scientificName: newVariety.scientificName!,
-      seedCategory: newVariety.seedCategory!,
-      difficultyLevel: newVariety.difficultyLevel!,
-      seedCountPerGram: newVariety.seedCountPerGram!,
-      trayDensity10x20: newVariety.trayDensity10x20!,
-      sproutInLowTemp: newVariety.sproutInLowTemp!,
-      soakingRequired: newVariety.soakingRequired!,
-      wateringNeeds: newVariety.wateringNeeds!,
-      blackoutDays: newVariety.blackoutDays!,
-      underLightDays: newVariety.underLightDays!,
-      totalGrowingTime: newVariety.totalGrowingTime!,
-      taste: newVariety.taste!,
-      stemColor: newVariety.stemColor!,
-      leavesColor: newVariety.leavesColor!,
-      nutritionalBenefits: newVariety.nutritionalBenefits!,
-      optimalTemperature: newVariety.optimalTemperature!,
-      optimalHumidity: newVariety.optimalHumidity!,
-      lightRequirements: newVariety.lightRequirements!,
-      waterNeeds: newVariety.waterNeeds!,
-      difficulty: newVariety.difficulty!,
-      growingNotes: newVariety.growingNotes!,
-      commonUses: newVariety.commonUses!,
-      imageUrl: newVariety.imageUrl
+      name: newVariety.name,
+      scientificName: newVariety.scientificName,
+      difficulty: newVariety.difficulty || 'Easy',
+      germinationTime: newVariety.germinationTime || '2-3 days',
+      growingTime: newVariety.growingTime || '',
+      totalTime: newVariety.totalTime || '8-12 days',
+      optimalTemp: newVariety.optimalTemp || '',
+      optimalHumidity: newVariety.optimalHumidity || '',
+      lightNeeds: newVariety.lightNeeds || 'Medium',
+      waterNeeds: newVariety.waterNeeds || 'Moderate',
+      notes: newVariety.notes || ''
     };
 
-    // In a real app, you would save this to your database
-    Alert.alert('Success', `${variety.name} has been added to the database!`);
-    setIsModalVisible(false);
+    setVarieties([...varieties, variety]);
+    setIsAddModalVisible(false);
     setNewVariety({
       name: '',
       scientificName: '',
-      seedCategory: '🌿',
-      difficultyLevel: '⭐',
-      seedCountPerGram: 0,
-      trayDensity10x20: 0,
-      sproutInLowTemp: false,
-      soakingRequired: false,
-      wateringNeeds: '💧💧',
-      blackoutDays: 0,
-      underLightDays: 0,
-      totalGrowingTime: { min: 0, max: 0, unit: 'days' },
-      taste: '',
-      stemColor: '',
-      leavesColor: '',
-      nutritionalBenefits: [],
-      optimalTemperature: { min: 0, max: 0, unit: '°C' },
-      optimalHumidity: { min: 0, max: 0, unit: '%' },
-      lightRequirements: 'Medium',
-      waterNeeds: 'Moderate',
       difficulty: 'Easy',
-      growingNotes: [],
-      commonUses: [],
-      imageUrl: ''
+      germinationTime: '',
+      growingTime: '',
+      totalTime: '',
+      optimalTemp: '',
+      optimalHumidity: '',
+      lightNeeds: 'Medium',
+      waterNeeds: 'Moderate',
+      notes: ''
     });
+    Alert.alert('Success', 'New variety added successfully!');
   };
 
-  const handleVarietySelect = (variety: MicrogreenVariety) => {
-    setSelectedVariety(variety);
-    setIsVarietySelectVisible(true);
+  const deleteVariety = (id: string) => {
+    Alert.alert(
+      'Delete Variety',
+      'Are you sure you want to delete this variety?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: () => {
+          setVarieties(varieties.filter(v => v.id !== id));
+          if (selectedVariety?.id === id) {
+            setSelectedVariety(null);
+          }
+        }}
+      ]
+    );
   };
 
-  const showVarietyDetails = (variety: MicrogreenVariety) => {
-    setSelectedVariety(variety);
-    setIsVarietyDetailsVisible(true);
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'Easy': return COLORS.success;
+      case 'Medium': return COLORS.warning;
+      case 'Hard': return COLORS.error;
+      case 'Medium-Difficult': return COLORS.error;
+      case 'Intermediate': return COLORS.warning;
+      case 'Difficult': return COLORS.error;
+      default: return COLORS.gray500;
+    }
+  };
+  
+  // Use properly renamed herb images
+  const herbImages = {
+    adzukiBean: require('../../assets/herbs/adzuki_bean.png'),
+    alfalfa: require('../../assets/herbs/alfalfa.png'),
+    arugula: require('../../assets/herbs/arugula.png'),
+    asianMicroMix: require('../../assets/herbs/asian_micro_mix.png'),
+    basil: require('../../assets/herbs/basil.png'),
+    beetBullsBlood: require('../../assets/herbs/beet_bulls_blood.png'),
+    beetRed: require('../../assets/herbs/beet_red.png'),
+    buckwheat: require('../../assets/herbs/buckwheat.png'),
+    dillDakota: require('../../assets/herbs/dill_dakota.png'),
+    dunnPea: require('../../assets/herbs/dunn_pea.png'),
+    fenugreek: require('../../assets/herbs/fenugreek.png'),
+    kaleRedRussian: require('../../assets/herbs/kale_red_russian.png'),
+    kohlrabi: require('../../assets/herbs/kohlrabi.png'),
+    komatsuna: require('../../assets/herbs/komatsuna.png'),
+    lemonBalm: require('../../assets/herbs/lemon_balm.png'),
+    lentils: require('../../assets/herbs/lentils.png'),
+    lupine: require('../../assets/herbs/lupine.png'),
+    marigoldBeauty: require('../../assets/herbs/marigold_beauty.png'),
+    melonCantaloupe: require('../../assets/herbs/melon_cantaloupe.png'),
+    mizunaGreen: require('../../assets/herbs/mizuna_green.png'),
+    mungBean: require('../../assets/herbs/mung_bean.png'),
+    mustardRedGiant: require('../../assets/herbs/mustard_red_giant.png'),
+    popcorn: require('../../assets/herbs/popcorn.png'),
+    radishDaikon: require('../../assets/herbs/radish_daikon.png'),
+    radishRedRambo: require('../../assets/herbs/radish_red_rambo.png'),
+    redAmaranth: require('../../assets/herbs/red_amaranth.png'),
+    sorrelRedVeined: require('../../assets/herbs/sorrel_red_veined.png'),
+    sunflowerBig: require('../../assets/herbs/sunflower_big.png'),
+    turnip: require('../../assets/herbs/turnip.png'),
+    // Default fallback image
+    defaultImage: require('../../assets/icon.png')
   };
 
-  const renderVarietyCard = (variety: MicrogreenVariety) => (
+  // Handle opening the fullscreen image modal
+  const openFullscreenImage = (image: any) => {
+    setFullscreenImage(image);
+    setIsFullscreenVisible(true);
+  };
+
+  const getHerbImage = (herbName: string) => {
+    // Normalize the herb name to match file naming conventions
+    const normalizedName = herbName.toLowerCase().trim();
+    
+    try {
+      // Map herb names to image keys
+      if (normalizedName.includes('adzuki') || (normalizedName.includes('bean') && normalizedName.includes('red'))) {
+        return herbImages.adzukiBean;
+      } else if (normalizedName.includes('alfalfa') || normalizedName.includes('alfaalfa')) {
+        return herbImages.alfalfa;
+      } else if (normalizedName.includes('arugula') || normalizedName.includes('rocket')) {
+        return herbImages.arugula;
+      } else if (normalizedName.includes('asian') && normalizedName.includes('mix')) {
+        return herbImages.asianMicroMix;
+      } else if (normalizedName.includes('basil') && !normalizedName.includes('lemon')) {
+        return herbImages.basil;
+      } else if (normalizedName.includes('beet') && normalizedName.includes('bull')) {
+        return herbImages.beetBullsBlood;
+      } else if (normalizedName.includes('beet') && normalizedName.includes('red')) {
+        return herbImages.beetRed;
+      } else if (normalizedName.includes('buckwheat')) {
+        return herbImages.buckwheat;
+      } else if (normalizedName.includes('dill') || normalizedName.includes('dakota')) {
+        return herbImages.dillDakota;
+      } else if (normalizedName.includes('dunn') && normalizedName.includes('pea')) {
+        return herbImages.dunnPea;
+      } else if (normalizedName.includes('fenugreek')) {
+        return herbImages.fenugreek;
+      } else if ((normalizedName.includes('kale') && normalizedName.includes('russian')) || 
+                (normalizedName.includes('kale') && normalizedName.includes('red'))) {
+        return herbImages.kaleRedRussian;
+      } else if (normalizedName.includes('kohlrabi') || normalizedName.includes('kolhrabi')) {
+        return herbImages.kohlrabi;
+      } else if (normalizedName.includes('komatsuna')) {
+        return herbImages.komatsuna;
+      } else if (normalizedName.includes('lemon') && normalizedName.includes('balm')) {
+        return herbImages.lemonBalm;
+      } else if (normalizedName.includes('lentil')) {
+        return herbImages.lentils;
+      } else if (normalizedName.includes('lupine')) {
+        return herbImages.lupine;
+      } else if (normalizedName.includes('marigold')) {
+        return herbImages.marigoldBeauty;
+      } else if (normalizedName.includes('melon') || normalizedName.includes('cantaloupe')) {
+        return herbImages.melonCantaloupe;
+      } else if (normalizedName.includes('mizuna')) {
+        return herbImages.mizunaGreen;
+      } else if (normalizedName.includes('mung')) {
+        return herbImages.mungBean;
+      } else if (normalizedName.includes('mustard')) {
+        return herbImages.mustardRedGiant;
+      } else if (normalizedName.includes('popcorn') || normalizedName.includes('corn')) {
+        return herbImages.popcorn;
+      } else if (normalizedName.includes('radish') && normalizedName.includes('daikon')) {
+        return herbImages.radishDaikon;
+      } else if (normalizedName.includes('radish') && (normalizedName.includes('red') || normalizedName.includes('rambo'))) {
+        return herbImages.radishRedRambo;
+      } else if (normalizedName.includes('amaranth')) {
+        return herbImages.redAmaranth;
+      } else if (normalizedName.includes('sorrel') || normalizedName.includes('veined')) {
+        return herbImages.sorrelRedVeined;
+      } else if (normalizedName.includes('sunflower')) {
+        return herbImages.sunflowerBig;
+      } else if (normalizedName.includes('turnip')) {
+        return herbImages.turnip;
+      } else {
+        // For herbs without a match, use the default image
+        return herbImages.defaultImage;
+      }
+    } catch (error) {
+      return herbImages.defaultImage;
+    }
+  };
+
+  return (
+    <SafeAreaView style={commonStyles.container}>
+      <View style={commonStyles.header}>
+        <Text style={commonStyles.headerTitle}>Microgreens Database</Text>
+        <Text style={commonStyles.headerSubtitle}>Comprehensive guide to growing microgreens</Text>
+      </View>
+
+      <ScrollView style={commonStyles.content} showsVerticalScrollIndicator={true}>
+        {/* Search and Add */}
+        <View style={styles.searchSection}>
+          <TextInput
+            style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search varieties..."
+            placeholderTextColor="#9ca3af"
+          />
+          <TouchableOpacity 
+            style={styles.addButton}
+            onPress={() => setIsAddModalVisible(true)}
+          >
+            <Text style={styles.addButtonText}>➕ Add Variety</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Varieties List */}
+        <View style={commonStyles.section}>
+          <Text style={commonStyles.sectionTitle}>Available Varieties ({filteredVarieties.length})</Text>
+          {filteredVarieties.map((variety) => (
     <TouchableOpacity 
       key={variety.id} 
       style={styles.varietyCard}
-      onPress={() => handleVarietySelect(variety)}
-    >
-      <View style={styles.cardHeader}>
-        <View style={styles.varietyBasicInfo}>
-          <Text style={styles.varietyName} numberOfLines={1}>{variety.name}</Text>
-          <Text style={styles.scientificName} numberOfLines={1}>{variety.scientificName}</Text>
+              onPress={() => setSelectedVariety(variety)}
+            >
+              <View style={styles.varietyHeader}>
+                <View style={styles.varietyInfo}>
+                  <Text style={styles.varietyName}>{variety.name}</Text>
+                  <Text style={styles.varietyScientific}>{variety.scientificName}</Text>
         </View>
-        <View style={styles.varietyIcons}>
-          <Text style={styles.seedCategory}>{variety.seedCategory}</Text>
-          <Text style={styles.difficultyLevel}>{variety.difficultyLevel}</Text>
+                <View style={styles.varietyActions}>
+                  <View style={[styles.difficultyBadge, { backgroundColor: `${getDifficultyColor(variety.difficulty)}20` }]}>
+                    <Text style={[styles.difficultyText, { color: getDifficultyColor(variety.difficulty) }]}>
+                      {variety.difficulty}
+                    </Text>
         </View>
+                  <TouchableOpacity
+                    style={styles.deleteButton}
+                    onPress={() => deleteVariety(variety.id)}
+                  >
+                    <Ionicons name="trash" size={16} color={COLORS.error} />
+                  </TouchableOpacity>
       </View>
-      
-      <View style={styles.cardContent}>
-        <View style={styles.quickStats}>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>Time:</Text>
-            <Text style={styles.statValue}>{variety.totalGrowingTime.min}-{variety.totalGrowingTime.max}d</Text>
           </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>Temp:</Text>
-            <Text style={styles.statValue}>{variety.optimalTemperature.min}-{variety.optimalTemperature.max}°C</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>Water:</Text>
-            <Text style={styles.statValue}>{variety.wateringNeeds}</Text>
-          </View>
-        </View>
-        
-        <View style={styles.detailedStats}>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Seeds/g:</Text>
-            <Text style={styles.detailValue}>{variety.seedCountPerGram}</Text>
+              <View style={styles.varietyDetails}>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Germination:</Text>
+                  <Text style={styles.detailValue}>{variety.germinationTime}</Text>
           </View>
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Tray Density:</Text>
-            <Text style={styles.detailValue}>{variety.trayDensity10x20}g</Text>
+                  <Text style={styles.detailLabel}>Growing:</Text>
+                  <Text style={styles.detailValue}>{variety.growingTime}</Text>
           </View>
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Blackout:</Text>
-            <Text style={styles.detailValue}>{variety.blackoutDays}d</Text>
+                  <Text style={styles.detailLabel}>Total Cycle:</Text>
+                  <Text style={styles.detailValue}>{variety.totalTime}</Text>
           </View>
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Light:</Text>
-            <Text style={styles.detailValue}>{variety.underLightDays}d</Text>
+                  <Text style={styles.detailLabel}>Optimal Temp:</Text>
+                  <Text style={styles.detailValue}>{variety.optimalTemp}</Text>
           </View>
-        </View>
-        
-        <Text style={styles.tasteText} numberOfLines={1}>
-          Taste: {variety.taste}
-        </Text>
-        
-        <View style={styles.nutritionalPreview}>
-          <Text style={styles.nutritionalLabel}>Key Nutrients:</Text>
-          <Text style={styles.nutritionalValue} numberOfLines={1}>
-            {variety.nutritionalBenefits.slice(0, 4).join(', ')}
-            {variety.nutritionalBenefits.length > 4 ? '...' : ''}
+                {variety.traySeeding && (
+          <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Per Tray:</Text>
+                    <Text style={styles.detailValue}>{variety.traySeeding.gramsPerTray}g</Text>
+          </View>
+                )}
+                {variety.pricing && (
+                  <View style={styles.pricingRow}>
+                    <Text style={styles.detailLabel}>Pricing:</Text>
+                    <Text style={styles.detailValue}>
+                      €{variety.pricing['500g'].price}/500g • €{variety.pricing['1kg'].price}/1kg
           </Text>
         </View>
-      </View>
-      
-      <View style={styles.cardFooter}>
-        <Text style={styles.tapForMore}>Tap for complete details →</Text>
+                )}
       </View>
     </TouchableOpacity>
-  );
-
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Microgreens Database</Text>
-        <Text style={styles.subtitle}>Comprehensive growing guide for {microgreensDatabase.length} varieties</Text>
-      </View>
-
-      <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search microgreens..."
-          placeholderTextColor="#9ca3af"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => setIsModalVisible(true)}
-        >
-          <Text style={styles.addButtonText}>+ Add New</Text>
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView 
-        style={styles.scrollView} 
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={true}
-      >
-        <View style={styles.varietiesContainer}>
-          {filteredVarieties.map(renderVarietyCard)}
+          ))}
         </View>
       </ScrollView>
 
-      {/* Add New Variety Modal */}
+      {/* Add Variety Modal */}
       <Modal
-        visible={isModalVisible}
+        visible={isAddModalVisible}
         animationType="slide"
         transparent={true}
-        onRequestClose={() => setIsModalVisible(false)}
+        onRequestClose={() => setIsAddModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <ScrollView style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Add New Microgreen Variety</Text>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Add New Variety</Text>
+              <TouchableOpacity
+                style={styles.closeIconButton}
+                onPress={() => setIsAddModalVisible(false)}
+              >
+                <Ionicons name="close" size={24} color={COLORS.textPrimary} />
+              </TouchableOpacity>
+            </View>
             
-            <Text style={styles.inputLabel}>Name *</Text>
+            <ScrollView style={styles.modalScrollView} showsVerticalScrollIndicator={false}>
+              <View style={styles.modalBody}>
             <TextInput
               style={styles.input}
               value={newVariety.name}
               onChangeText={(text) => setNewVariety({...newVariety, name: text})}
-              placeholder="e.g., Radish"
+                  placeholder="Variety name"
               placeholderTextColor="#9ca3af"
             />
 
-            <Text style={styles.inputLabel}>Scientific Name *</Text>
             <TextInput
               style={styles.input}
               value={newVariety.scientificName}
               onChangeText={(text) => setNewVariety({...newVariety, scientificName: text})}
-              placeholder="e.g., Raphanus sativus"
+                  placeholder="Scientific name"
               placeholderTextColor="#9ca3af"
             />
 
-            <Text style={styles.inputLabel}>Seed Category</Text>
-            <View style={styles.pickerButtons}>
-              {(['🌱', '🌿', '🍃', '🌸'] as const).map((category) => (
+                <Text style={styles.label}>Difficulty</Text>
+                <View style={styles.difficultySelector}>
+                  {['Easy', 'Medium', 'Hard'].map((diff) => (
                 <TouchableOpacity
-                  key={category}
+                      key={diff}
                   style={[
-                    styles.pickerButton,
-                    newVariety.seedCategory === category && styles.pickerButtonActive
-                  ]}
-                  onPress={() => setNewVariety({...newVariety, seedCategory: category})}
-                >
-                  <Text style={styles.pickerButtonText}>{category}</Text>
+                        styles.difficultyOption,
+                        newVariety.difficulty === diff && styles.difficultyOptionSelected
+                      ]}
+                      onPress={() => setNewVariety({...newVariety, difficulty: diff as any})}
+                    >
+                      <Text style={[
+                        styles.difficultyOptionText,
+                        newVariety.difficulty === diff && { color: COLORS.textInverse }
+                      ]}>
+                        {diff}
+                      </Text>
                 </TouchableOpacity>
               ))}
             </View>
 
-            <Text style={styles.inputLabel}>Difficulty Level</Text>
-            <View style={styles.pickerButtons}>
-              {(['⭐', '⭐⭐', '⭐⭐⭐'] as const).map((level) => (
-                <TouchableOpacity
-                  key={level}
-                  style={[
-                    styles.pickerButton,
-                    newVariety.difficultyLevel === level && styles.pickerButtonActive
-                  ]}
-                  onPress={() => setNewVariety({...newVariety, difficultyLevel: level})}
-                >
-                  <Text style={styles.pickerButtonText}>{level}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            <Text style={styles.inputLabel}>Seed Count per Gram</Text>
             <TextInput
               style={styles.input}
-              value={newVariety.seedCountPerGram?.toString() || ''}
-              onChangeText={(text) => setNewVariety({...newVariety, seedCountPerGram: parseInt(text) || 0})}
-              placeholder="e.g., 400"
-              keyboardType="numeric"
+                  value={newVariety.germinationTime}
+                  onChangeText={(text) => setNewVariety({...newVariety, germinationTime: text})}
+                  placeholder="Germination time (e.g., 2-3 days)"
               placeholderTextColor="#9ca3af"
             />
 
-            <Text style={styles.inputLabel}>Tray Density (10x20 tray in grams)</Text>
             <TextInput
               style={styles.input}
-              value={newVariety.trayDensity10x20?.toString() || ''}
-              onChangeText={(text) => setNewVariety({...newVariety, trayDensity10x20: parseInt(text) || 0})}
-              placeholder="e.g., 15"
-              keyboardType="numeric"
+                  value={newVariety.growingTime}
+                  onChangeText={(text) => setNewVariety({...newVariety, growingTime: text})}
+                  placeholder="Growing time (e.g., 6-8 days)"
               placeholderTextColor="#9ca3af"
             />
 
-            <Text style={styles.inputLabel}>Blackout Days</Text>
             <TextInput
               style={styles.input}
-              value={newVariety.blackoutDays?.toString() || ''}
-              onChangeText={(text) => setNewVariety({...newVariety, blackoutDays: parseInt(text) || 0})}
-              placeholder="e.g., 2"
-              keyboardType="numeric"
+                  value={newVariety.totalTime}
+                  onChangeText={(text) => setNewVariety({...newVariety, totalTime: text})}
+                  placeholder="Total growing cycle (e.g., 8-12 days)"
               placeholderTextColor="#9ca3af"
             />
 
-            <Text style={styles.inputLabel}>Under Light Days</Text>
             <TextInput
               style={styles.input}
-              value={newVariety.underLightDays?.toString() || ''}
-              onChangeText={(text) => setNewVariety({...newVariety, underLightDays: parseInt(text) || 0})}
-              placeholder="e.g., 5"
-              keyboardType="numeric"
+                  value={newVariety.optimalTemp}
+                  onChangeText={(text) => setNewVariety({...newVariety, optimalTemp: text})}
+                  placeholder="Optimal temperature (e.g., 18-24°C)"
               placeholderTextColor="#9ca3af"
             />
 
-            <Text style={styles.inputLabel}>Growing Time Range (days)</Text>
-            <View style={styles.rangeInputs}>
-              <TextInput
-                style={[styles.input, styles.rangeInput]}
-                value={newVariety.totalGrowingTime?.min?.toString() || ''}
-                onChangeText={(text) => setNewVariety({
-                  ...newVariety, 
-                  totalGrowingTime: {
-                    ...newVariety.totalGrowingTime!,
-                    min: parseInt(text) || 0
-                  }
-                })}
-                placeholder="Min"
-                keyboardType="numeric"
-                placeholderTextColor="#9ca3af"
-              />
-              <Text style={styles.rangeSeparator}>-</Text>
-              <TextInput
-                style={[styles.input, styles.rangeInput]}
-                value={newVariety.totalGrowingTime?.max?.toString() || ''}
-                onChangeText={(text) => setNewVariety({
-                  ...newVariety, 
-                  totalGrowingTime: {
-                    ...newVariety.totalGrowingTime!,
-                    max: parseInt(text) || 0
-                  }
-                })}
-                placeholder="Max"
-                keyboardType="numeric"
-                placeholderTextColor="#9ca3af"
-              />
-            </View>
-
-            <Text style={styles.inputLabel}>Temperature Range (°C)</Text>
-            <View style={styles.rangeInputs}>
-              <TextInput
-                style={[styles.input, styles.rangeInput]}
-                value={newVariety.optimalTemperature?.min?.toString() || ''}
-                onChangeText={(text) => setNewVariety({
-                  ...newVariety, 
-                  optimalTemperature: {
-                    ...newVariety.optimalTemperature!,
-                    min: parseInt(text) || 0
-                  }
-                })}
-                placeholder="Min"
-                keyboardType="numeric"
-                placeholderTextColor="#9ca3af"
-              />
-              <Text style={styles.rangeSeparator}>-</Text>
-              <TextInput
-                style={[styles.input, styles.rangeInput]}
-                value={newVariety.optimalTemperature?.max?.toString() || ''}
-                onChangeText={(text) => setNewVariety({
-                  ...newVariety, 
-                  optimalTemperature: {
-                    ...newVariety.optimalTemperature!,
-                    max: parseInt(text) || 0
-                  }
-                })}
-                placeholder="Max"
-                keyboardType="numeric"
-                placeholderTextColor="#9ca3af"
-              />
-            </View>
-
-            <Text style={styles.inputLabel}>Humidity Range (%)</Text>
-            <View style={styles.rangeInputs}>
-              <TextInput
-                style={[styles.input, styles.rangeInput]}
-                value={newVariety.optimalHumidity?.min?.toString() || ''}
-                onChangeText={(text) => setNewVariety({
-                  ...newVariety, 
-                  optimalHumidity: {
-                    ...newVariety.optimalHumidity!,
-                    min: parseInt(text) || 0
-                  }
-                })}
-                placeholder="Min"
-                keyboardType="numeric"
-                placeholderTextColor="#9ca3af"
-              />
-              <Text style={styles.rangeSeparator}>-</Text>
-              <TextInput
-                style={[styles.input, styles.rangeInput]}
-                value={newVariety.optimalHumidity?.max?.toString() || ''}
-                onChangeText={(text) => setNewVariety({
-                  ...newVariety, 
-                  optimalHumidity: {
-                    ...newVariety.optimalHumidity!,
-                    max: parseInt(text) || 0
-                  }
-                })}
-                placeholder="Max"
-                keyboardType="numeric"
-                placeholderTextColor="#9ca3af"
-              />
-            </View>
-
-            <Text style={styles.inputLabel}>Taste</Text>
             <TextInput
               style={styles.input}
-              value={newVariety.taste}
-              onChangeText={(text) => setNewVariety({...newVariety, taste: text})}
-              placeholder="e.g., Peppery, spicy"
+                  value={newVariety.optimalHumidity}
+                  onChangeText={(text) => setNewVariety({...newVariety, optimalHumidity: text})}
+                  placeholder="Optimal humidity (e.g., 60-80%)"
               placeholderTextColor="#9ca3af"
             />
 
-            <Text style={styles.inputLabel}>Stem Color</Text>
-            <TextInput
-              style={styles.input}
-              value={newVariety.stemColor}
-              onChangeText={(text) => setNewVariety({...newVariety, stemColor: text})}
-              placeholder="e.g., white"
-              placeholderTextColor="#9ca3af"
-            />
-
-            <Text style={styles.inputLabel}>Leaves Color</Text>
-            <TextInput
-              style={styles.input}
-              value={newVariety.leavesColor}
-              onChangeText={(text) => setNewVariety({...newVariety, leavesColor: text})}
-              placeholder="e.g., dark green"
-              placeholderTextColor="#9ca3af"
-            />
-
-            <Text style={styles.inputLabel}>Nutritional Benefits (comma-separated)</Text>
-            <TextInput
-              style={styles.input}
-              value={newVariety.nutritionalBenefits?.join(', ') || ''}
-              onChangeText={(text) => setNewVariety({...newVariety, nutritionalBenefits: text.split(',').map(s => s.trim())})}
-              placeholder="e.g., A, C, K, Ca, Fe"
-              placeholderTextColor="#9ca3af"
-            />
-
-            <Text style={styles.inputLabel}>Growing Notes (comma-separated)</Text>
-            <TextInput
-              style={styles.input}
-              value={newVariety.growingNotes?.join(', ') || ''}
-              onChangeText={(text) => setNewVariety({...newVariety, growingNotes: text.split(',').map(s => s.trim())})}
-              placeholder="e.g., Fast growing, Harvest early"
-              placeholderTextColor="#9ca3af"
-            />
-
-            <Text style={styles.inputLabel}>Common Uses (comma-separated)</Text>
-            <TextInput
-              style={styles.input}
-              value={newVariety.commonUses?.join(', ') || ''}
-              onChangeText={(text) => setNewVariety({...newVariety, commonUses: text.split(',').map(s => s.trim())})}
-              placeholder="e.g., Salads, Garnishes, Sandwiches"
-              placeholderTextColor="#9ca3af"
-            />
-
-            <Text style={styles.inputLabel}>Image</Text>
+                <Text style={styles.label}>Light Needs</Text>
+                <View style={styles.difficultySelector}>
+                  {['Low', 'Medium', 'High'].map((light) => (
             <TouchableOpacity
-              style={styles.imageSelectorButton}
-              onPress={() => setIsImagePickerVisible(true)}
-            >
-              <Text style={styles.imageSelectorButtonText}>
-                {newVariety.imageUrl ? 'Change Image' : 'Select Image'}
+                      key={light}
+                      style={[
+                        styles.difficultyOption,
+                        newVariety.lightNeeds === light && styles.difficultyOptionSelected
+                      ]}
+                      onPress={() => setNewVariety({...newVariety, lightNeeds: light as any})}
+                    >
+                      <Text style={[
+                        styles.difficultyOptionText,
+                        newVariety.lightNeeds === light && { color: COLORS.textInverse }
+                      ]}>
+                        {light}
               </Text>
             </TouchableOpacity>
-            
-            {newVariety.imageUrl && (
-              <View style={styles.selectedImageContainer}>
-                <Image
-                  source={{ uri: newVariety.imageUrl }}
-                  style={styles.selectedImage}
-                  resizeMode="cover"
-                />
+                  ))}
+                </View>
+
+                <Text style={styles.label}>Water Needs</Text>
+                <View style={styles.difficultySelector}>
+                  {['Low', 'Moderate', 'High'].map((water) => (
                 <TouchableOpacity
-                  style={styles.removeImageButton}
-                  onPress={() => setNewVariety({...newVariety, imageUrl: ''})}
-                >
-                  <Text style={styles.removeImageButtonText}>Remove</Text>
+                      key={water}
+                      style={[
+                        styles.difficultyOption,
+                        newVariety.waterNeeds === water && styles.difficultyOptionSelected
+                      ]}
+                      onPress={() => setNewVariety({...newVariety, waterNeeds: water as any})}
+                    >
+                      <Text style={[
+                        styles.difficultyOptionText,
+                        newVariety.waterNeeds === water && { color: COLORS.textInverse }
+                      ]}>
+                        {water}
+                      </Text>
                 </TouchableOpacity>
+                  ))}
               </View>
-            )}
+
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  value={newVariety.notes}
+                  onChangeText={(text) => setNewVariety({...newVariety, notes: text})}
+                  placeholder="Any special notes about this variety"
+                  placeholderTextColor="#9ca3af"
+                  multiline
+                  numberOfLines={3}
+                />
 
             <View style={styles.modalButtons}>
               <TouchableOpacity
                 style={[styles.modalButton, styles.cancelButton]}
-                onPress={() => setIsModalVisible(false)}
+                    onPress={() => setIsAddModalVisible(false)}
               >
                 <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
@@ -555,360 +477,288 @@ export default function DatabaseScreen() {
                 style={[styles.modalButton, styles.saveButton]}
                 onPress={addVariety}
               >
-                <Text style={styles.saveButtonText}>Save Variety</Text>
+                    <Text style={styles.saveButtonText}>Add Variety</Text>
               </TouchableOpacity>
             </View>
+            </View>
           </ScrollView>
-        </View>
-      </Modal>
-
-      {/* Image Picker Modal */}
-      <Modal
-        visible={isImagePickerVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setIsImagePickerVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.imagePickerContent}>
-            <Text style={styles.imagePickerTitle}>Select an Image</Text>
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <View style={styles.imageGrid}>
-                {imageOptions.map((option, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    style={styles.imageOption}
-                    onPress={() => selectImage(option)}
-                  >
-                    {option.url === 'custom' ? (
-                      <View style={styles.customImageOption}>
-                        <Text style={styles.customImageText}>Custom URL</Text>
-                      </View>
-                    ) : (
-                      <Image
-                        source={{ uri: option.url }}
-                        style={styles.imageOptionImage}
-                        resizeMode="cover"
-                      />
-                    )}
-                    <Text style={styles.imageOptionName}>{option.name}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
-            <TouchableOpacity
-              style={styles.closeImagePickerButton}
-              onPress={() => setIsImagePickerVisible(false)}
-            >
-              <Text style={styles.closeImagePickerButtonText}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Variety Selection Modal */}
-      <Modal
-        visible={isVarietySelectVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setIsVarietySelectVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            {selectedVariety && (
-              <>
-                <Text style={styles.modalTitle}>{selectedVariety.name}</Text>
-                <ScrollView showsVerticalScrollIndicator={false}>
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Scientific Name:</Text> {selectedVariety.scientificName}
-                  </Text>
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Growing Specifications:</Text>
-                  </Text>
-                  <Text style={styles.detailText}>• Growing Time: {selectedVariety.totalGrowingTime.min}-{selectedVariety.totalGrowingTime.max} days</Text>
-                  <Text style={styles.detailText}>• Difficulty: {selectedVariety.difficulty}</Text>
-                  <Text style={styles.detailText}>• Seeds per gram: {selectedVariety.seedCountPerGram}</Text>
-                  <Text style={styles.detailText}>• Tray density: {selectedVariety.trayDensity10x20}g (10x20 tray)</Text>
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Environmental Requirements:</Text>
-                  </Text>
-                  <Text style={styles.detailText}>• Temperature: {selectedVariety.optimalTemperature.min}-{selectedVariety.optimalTemperature.max}°C</Text>
-                  <Text style={styles.detailText}>• Humidity: {selectedVariety.optimalHumidity.min}-{selectedVariety.optimalHumidity.max}%</Text>
-                  <Text style={styles.detailText}>• Watering: {selectedVariety.wateringNeeds}</Text>
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Characteristics:</Text>
-                  </Text>
-                  <Text style={styles.detailText}>• Taste: {selectedVariety.taste}</Text>
-                  <Text style={styles.detailText}>• Stem Color: {selectedVariety.stemColor}</Text>
-                  <Text style={styles.detailText}>• Leaves Color: {selectedVariety.leavesColor}</Text>
-                </ScrollView>
-                
-                <View style={styles.modalButtons}>
-                  <TouchableOpacity
-                    style={[styles.modalButton, styles.cancelButton]}
-                    onPress={() => setIsVarietySelectVisible(false)}
-                  >
-                    <Text style={styles.cancelButtonText}>Close</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.modalButton, styles.saveButton]}
-                    onPress={() => {
-                      setIsVarietySelectVisible(false);
-                      showVarietyDetails(selectedVariety);
-                    }}
-                  >
-                    <Text style={styles.saveButtonText}>View Full Details</Text>
-                  </TouchableOpacity>
-                </View>
-              </>
-            )}
           </View>
         </View>
       </Modal>
 
       {/* Variety Details Modal */}
       <Modal
-        visible={isVarietyDetailsVisible}
+        visible={!!selectedVariety}
         animationType="slide"
         transparent={true}
-        onRequestClose={() => setIsVarietyDetailsVisible(false)}
+        onRequestClose={() => setSelectedVariety(null)}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             {selectedVariety && (
               <>
-                <Text style={styles.modalTitle}>{selectedVariety.name} - Complete Details</Text>
-                <ScrollView showsVerticalScrollIndicator={false}>
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Scientific Name:</Text> {selectedVariety.scientificName}
-                  </Text>
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Seed Category:</Text> {selectedVariety.seedCategory}
-                  </Text>
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Difficulty Level:</Text> {selectedVariety.difficultyLevel}
-                  </Text>
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Growing Specifications:</Text>
-                  </Text>
-                  <Text style={styles.detailText}>• Seed Count: {selectedVariety.seedCountPerGram} per gram</Text>
-                  <Text style={styles.detailText}>• Tray Density: {selectedVariety.trayDensity10x20}g (10x20 tray)</Text>
-                  <Text style={styles.detailText}>• Blackout Period: {selectedVariety.blackoutDays} days</Text>
-                  <Text style={styles.detailText}>• Under Light: {selectedVariety.underLightDays} days</Text>
-                  <Text style={styles.detailText}>• Total Growing Time: {selectedVariety.totalGrowingTime.min}-{selectedVariety.totalGrowingTime.max} days</Text>
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Environmental Requirements:</Text>
-                  </Text>
-                  <Text style={styles.detailText}>• Temperature: {selectedVariety.optimalTemperature.min}-{selectedVariety.optimalTemperature.max}°C</Text>
-                  <Text style={styles.detailText}>• Humidity: {selectedVariety.optimalHumidity.min}-{selectedVariety.optimalHumidity.max}%</Text>
-                  <Text style={styles.detailText}>• Light Requirements: {selectedVariety.lightRequirements}</Text>
-                  <Text style={styles.detailText}>• Water Needs: {selectedVariety.waterNeeds}</Text>
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Growing Conditions:</Text>
-                  </Text>
-                  <Text style={styles.detailText}>• Sprouts in Low Temp: {selectedVariety.sproutInLowTemp ? 'Yes' : 'No'}</Text>
-                  <Text style={styles.detailText}>• Soaking Required: {selectedVariety.soakingRequired ? 'Yes' : 'No'}</Text>
-                  <Text style={styles.detailText}>• Watering Frequency: {selectedVariety.wateringNeeds}</Text>
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Characteristics:</Text>
-                  </Text>
-                  <Text style={styles.detailText}>• Taste: {selectedVariety.taste}</Text>
-                  <Text style={styles.detailText}>• Stem Color: {selectedVariety.stemColor}</Text>
-                  <Text style={styles.detailText}>• Leaves Color: {selectedVariety.leavesColor}</Text>
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Nutritional Benefits:</Text>
-                  </Text>
-                  {selectedVariety.nutritionalBenefits.map((benefit, index) => (
-                    <Text key={index} style={styles.detailText}>• {benefit}</Text>
-                  ))}
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Growing Notes:</Text>
-                  </Text>
-                  {selectedVariety.growingNotes.map((note, index) => (
-                    <Text key={index} style={styles.detailText}>• {note}</Text>
-                  ))}
-                  
-                  <Text style={styles.detailSection}>
-                    <Text style={styles.detailSectionTitle}>Common Uses:</Text>
-                  </Text>
-                  {selectedVariety.commonUses.map((use, index) => (
-                    <Text key={index} style={styles.detailText}>• {use}</Text>
-                  ))}
-                </ScrollView>
-                
-                <View style={styles.modalButtons}>
+                <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>{selectedVariety.name}</Text>
                   <TouchableOpacity
-                    style={[styles.modalButton, styles.saveButton]}
-                    onPress={() => setIsVarietyDetailsVisible(false)}
+                    style={styles.closeIconButton}
+                    onPress={() => setSelectedVariety(null)}
                   >
-                    <Text style={styles.saveButtonText}>Close</Text>
+                    <Ionicons name="close" size={24} color={COLORS.textPrimary} />
                   </TouchableOpacity>
+                      </View>
+                
+                <ScrollView 
+                  style={styles.modalScrollView}
+                  contentContainerStyle={{paddingBottom: 20}}
+                  showsVerticalScrollIndicator={true}
+                >
+                  <View style={styles.modalBody}>
+                    <TouchableOpacity 
+                      style={styles.imageContainer}
+                      onPress={() => openFullscreenImage(getHerbImage(selectedVariety.name))}
+                      activeOpacity={0.9}
+                    >
+                      <Image
+                        source={getHerbImage(selectedVariety.name)}
+                        style={styles.herbImage}
+                        resizeMode="cover"
+                      />
+                      <View style={styles.zoomHint}>
+                        <Ionicons name="search" size={16} color={COLORS.textInverse} />
+                        <Text style={styles.zoomHintText}>Tap to zoom</Text>
+              </View>
+            </TouchableOpacity>
+                    <Text style={styles.scientificName}>{selectedVariety.scientificName}</Text>
+                    
+                    <View style={styles.detailSection}>
+                      <Text style={styles.sectionTitle}>Growing Information</Text>
+                      <View style={styles.detailGrid}>
+                        <View style={styles.detailItem}>
+                          <Text style={styles.detailLabel}>Difficulty</Text>
+                          <Text style={[styles.detailValue, { color: getDifficultyColor(selectedVariety.difficulty) }]}>
+                            {selectedVariety.difficulty}
+                  </Text>
+          </View>
+                        <View style={styles.detailItem}>
+                          <Text style={styles.detailLabel}>Germination Time</Text>
+                          <Text style={styles.detailValue}>{selectedVariety.germinationTime}</Text>
+        </View>
+                        <View style={styles.detailItem}>
+                          <Text style={styles.detailLabel}>Growing Time</Text>
+                          <Text style={styles.detailValue}>{selectedVariety.growingTime}</Text>
+                        </View>
+                        <View style={styles.detailItem}>
+                          <Text style={styles.detailLabel}>Total Growing Cycle</Text>
+                          <Text style={styles.detailValue}>{selectedVariety.totalTime}</Text>
+                        </View>
+                        <View style={styles.detailItem}>
+                          <Text style={styles.detailLabel}>Optimal Temp</Text>
+                          <Text style={styles.detailValue}>{selectedVariety.optimalTemp}</Text>
+                        </View>
+                        <View style={styles.detailItem}>
+                          <Text style={styles.detailLabel}>Optimal Humidity</Text>
+                          <Text style={styles.detailValue}>{selectedVariety.optimalHumidity}</Text>
+                        </View>
+                        <View style={styles.detailItem}>
+                          <Text style={styles.detailLabel}>Light Needs</Text>
+                          <Text style={styles.detailValue}>{selectedVariety.lightNeeds}</Text>
+                        </View>
+                        <View style={styles.detailItem}>
+                          <Text style={styles.detailLabel}>Water Needs</Text>
+                          <Text style={styles.detailValue}>{selectedVariety.waterNeeds}</Text>
+                        </View>
+                      </View>
+                    </View>
+
+                    {selectedVariety.traySeeding && (
+                      <View style={styles.detailSection}>
+                        <Text style={styles.sectionTitle}>Tray Seeding Details</Text>
+                        <View style={styles.detailGrid}>
+                          <View style={styles.detailItem}>
+                            <Text style={styles.detailLabel}>Grams per 10x20 Tray</Text>
+                            <Text style={styles.detailValue}>{selectedVariety.traySeeding.gramsPerTray}g</Text>
+                          </View>
+                          <View style={styles.detailItem}>
+                            <Text style={styles.detailLabel}>Trays from 500g</Text>
+                            <Text style={styles.detailValue}>{selectedVariety.traySeeding.traysPer500g}</Text>
+                          </View>
+                          <View style={styles.detailItem}>
+                            <Text style={styles.detailLabel}>Trays from 1kg</Text>
+                            <Text style={styles.detailValue}>{selectedVariety.traySeeding.traysPer1kg}</Text>
+                          </View>
+                        </View>
+                      </View>
+                    )}
+
+                    {selectedVariety.pricing && (
+                      <View style={styles.detailSection}>
+                        <Text style={styles.sectionTitle}>Pricing & Yields</Text>
+                        <View style={styles.detailGrid}>
+                          <View style={styles.detailItem}>
+                            <Text style={styles.detailLabel}>500g Package</Text>
+                            <Text style={styles.detailValue}>€{selectedVariety.pricing['500g'].price} ({selectedVariety.pricing['500g'].trays} trays)</Text>
+                          </View>
+                          <View style={styles.detailItem}>
+                            <Text style={styles.detailLabel}>1kg Package</Text>
+                            <Text style={styles.detailValue}>€{selectedVariety.pricing['1kg'].price} ({selectedVariety.pricing['1kg'].trays} trays)</Text>
+                          </View>
+                          <View style={styles.detailItem}>
+                            <Text style={styles.detailLabel}>Price per Tray (500g)</Text>
+                            <Text style={styles.detailValue}>€{selectedVariety.pricing['500g'].pricePerTray}</Text>
+                          </View>
+                          <View style={styles.detailItem}>
+                            <Text style={styles.detailLabel}>Price per Tray (1kg)</Text>
+                            <Text style={styles.detailValue}>€{selectedVariety.pricing['1kg'].pricePerTray}</Text>
+                          </View>
+                        </View>
+                      </View>
+                    )}
+
+                    {selectedVariety.notes && (
+                      <View style={styles.notesSection}>
+                        <Text style={styles.sectionTitle}>Notes</Text>
+                        <Text style={styles.notesText}>{selectedVariety.notes}</Text>
                 </View>
+                    )}
+                  </View>
+                </ScrollView>
               </>
             )}
           </View>
         </View>
       </Modal>
-    </View>
+
+      {/* Fullscreen Image Modal */}
+      <Modal
+        visible={isFullscreenVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setIsFullscreenVisible(false)}
+      >
+        <View style={styles.fullscreenContainer}>
+          <TouchableOpacity 
+            style={styles.fullscreenCloseButton}
+            onPress={() => setIsFullscreenVisible(false)}
+          >
+            <Ionicons name="close-circle" size={36} color={COLORS.textInverse} />
+          </TouchableOpacity>
+          
+          <View style={styles.fullscreenImageWrapper}>
+            {fullscreenImage && (
+              <Image
+                source={fullscreenImage}
+                style={styles.fullscreenImage}
+                resizeMode="contain"
+              />
+            )}
+          </View>
+          
+                  <TouchableOpacity
+            style={styles.fullscreenBackButton}
+            onPress={() => setIsFullscreenVisible(false)}
+                  >
+            <Text style={styles.fullscreenButtonText}>Back to Details</Text>
+                  </TouchableOpacity>
+        </View>
+      </Modal>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#1a1a1a', // Dark background to match other screens
-  },
-  header: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-    paddingTop: 60, // Space for status bar
-    backgroundColor: 'rgba(26, 26, 26, 0.9)', // Semi-transparent dark
-    borderBottomWidth: 1,
-    borderBottomColor: '#333',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#ffffff', // White text to match other screens
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#cccccc', // Light gray text to match other screens
-    marginBottom: 16,
-  },
-  searchContainer: {
+  searchSection: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    marginBottom: 20,
-    gap: 12,
+    marginBottom: SPACING.md,
+    gap: SPACING.sm,
   },
   searchInput: {
     flex: 1,
-    backgroundColor: '#333333', // Dark input background to match other screens
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    color: '#ffffff', // White text to match other screens
-    fontSize: 16,
+    backgroundColor: COLORS.card,
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
     borderWidth: 1,
-    borderColor: '#555555',
+    borderColor: COLORS.gray200,
+    fontSize: TYPOGRAPHY.body.fontSize,
+    color: COLORS.textPrimary,
   },
   addButton: {
-    backgroundColor: '#4CAF50', // Green button to match other screens
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
+    backgroundColor: COLORS.primary,
+    borderRadius: BORDER_RADIUS.md,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
+    justifyContent: 'center',
   },
   addButtonText: {
-    color: '#ffffff',
-    fontSize: 16,
+    color: COLORS.textInverse,
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
     fontWeight: '600',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 150, // Increased padding for better scrolling
-  },
-  varietiesContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
   },
   varietyCard: {
-    backgroundColor: '#333333', // Dark card background to match other screens
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-    flexDirection: 'column', // Changed to column for stacked layout
-    alignItems: 'stretch', // Stretches content to fill card
+    backgroundColor: COLORS.card,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.sm,
+    ...SHADOWS.sm,
   },
-  cardHeader: {
+  varietyHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
+    alignItems: 'flex-start',
+    marginBottom: SPACING.sm,
   },
-  varietyBasicInfo: {
+  varietyInfo: {
     flex: 1,
+    marginRight: SPACING.sm,
   },
   varietyName: {
-    fontSize: 18,
+    fontSize: TYPOGRAPHY.h5.fontSize,
     fontWeight: 'bold',
-    color: '#ffffff', // White text to match other screens
-    marginBottom: 4,
+    color: COLORS.textPrimary,
+    marginBottom: SPACING.xs,
   },
-  scientificName: {
-    fontSize: 14,
+  varietyScientific: {
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
+    color: COLORS.textSecondary,
     fontStyle: 'italic',
-    color: '#cccccc', // Light gray text to match other screens
   },
-  varietyIcons: {
-    flexDirection: 'row',
+  varietyActions: {
+    alignItems: 'flex-end',
+    gap: SPACING.xs,
   },
-  seedCategory: {
-    fontSize: 14,
-    color: '#4CAF50', // Green accent to match other screens
-    marginLeft: 8,
+  difficultyBadge: {
+    paddingVertical: SPACING.xs,
+    paddingHorizontal: SPACING.sm,
+    borderRadius: BORDER_RADIUS.full,
   },
-  difficultyLevel: {
-    fontSize: 14,
-    color: '#ff6b6b', // Red accent for difficulty
-    marginLeft: 8,
-  },
-  cardContent: {
-    marginBottom: 12,
-  },
-  quickStats: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: 12,
-  },
-  statItem: {
-    alignItems: 'center',
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#cccccc', // Light gray text to match other screens
-    marginBottom: 4,
-  },
-  statValue: {
-    fontSize: 14,
+  difficultyText: {
+    fontSize: TYPOGRAPHY.caption.fontSize,
     fontWeight: '600',
-    color: '#ffffff', // White text to match other screens
   },
-  tasteText: {
-    fontSize: 14,
-    color: '#ffffff', // White text to match other screens
-    marginBottom: 12,
+  deleteButton: {
+    padding: SPACING.xs,
   },
-  cardFooter: {
-    alignItems: 'center',
+  varietyDetails: {
+    gap: SPACING.xs,
   },
-  tapForMore: {
-    fontSize: 14,
-    color: '#4CAF50', // Green accent to match other screens
-    textDecorationLine: 'underline',
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  detailLabel: {
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+  },
+  detailValue: {
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
+    color: COLORS.textPrimary,
+  },
+  pricingRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: SPACING.xs,
   },
   modalOverlay: {
     flex: 1,
@@ -917,262 +767,207 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContent: {
-    backgroundColor: '#333333', // Dark modal background to match other screens
-    borderRadius: 20,
-    padding: 24,
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    margin: SPACING.lg,
     width: '90%',
-    maxHeight: '90%', // Increased from 80% to 90% for better visibility
+    maxWidth: 400,
+    height: '80%', // Changed from maxHeight to fixed height
   },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#ffffff', // White text to match other screens
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  input: {
-    backgroundColor: '#2a2a2a', // Dark input background to match other screens
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#555555',
-    color: '#ffffff', // White text to match other screens
-  },
-  inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#ffffff', // White text to match other screens
-    marginBottom: 8,
-    marginTop: 16,
-  },
-  rangeInputs: {
+  modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    alignItems: 'center',
+    padding: SPACING.lg,
+    paddingBottom: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.gray200,
   },
-  rangeInput: {
+  closeIconButton: {
+    padding: SPACING.xs,
+  },
+  modalScrollView: {
     flex: 1,
-    marginHorizontal: 8,
+    height: '100%',
   },
-  rangeSeparator: {
-    fontSize: 16,
-    color: '#ffffff', // White text to match other screens
-    marginHorizontal: 5,
+  modalBody: {
+    padding: SPACING.lg,
   },
-  pickerButtons: {
+  modalTitle: {
+    fontSize: TYPOGRAPHY.h4.fontSize,
+    fontWeight: 'bold',
+    color: COLORS.textPrimary,
+    marginBottom: SPACING.sm,
+    textAlign: 'center',
+  },
+  scientificName: {
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
+    color: COLORS.textSecondary,
+    fontStyle: 'italic',
+    textAlign: 'center',
+    marginBottom: SPACING.md,
+  },
+  detailSection: {
+    marginBottom: SPACING.md,
+  },
+  sectionTitle: {
+    fontSize: TYPOGRAPHY.h5.fontSize,
+    fontWeight: 'bold',
+    color: COLORS.textPrimary,
+    marginBottom: SPACING.sm,
+  },
+  detailGrid: {
+    gap: SPACING.sm,
+  },
+  detailItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: SPACING.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.gray200,
+  },
+  notesSection: {
+    marginBottom: SPACING.md,
+  },
+  notesText: {
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
+    color: COLORS.textSecondary,
+    lineHeight: 20,
+  },
+  input: {
+    backgroundColor: COLORS.card,
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderWidth: 1,
+    borderColor: COLORS.gray200,
+    fontSize: TYPOGRAPHY.body.fontSize,
+    color: COLORS.textPrimary,
+    marginBottom: SPACING.sm,
+  },
+  textArea: {
+    height: 80,
+    textAlignVertical: 'top',
+  },
+  label: {
+    fontSize: TYPOGRAPHY.body.fontSize,
+    fontWeight: '600',
+    color: COLORS.textPrimary,
+    marginBottom: SPACING.xs,
+  },
+  difficultySelector: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginBottom: 16,
+    marginBottom: SPACING.sm,
   },
-  pickerButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 20,
+  difficultyOption: {
+    paddingVertical: SPACING.xs,
+    paddingHorizontal: SPACING.sm,
+    borderRadius: BORDER_RADIUS.sm,
     borderWidth: 1,
-    borderColor: '#555555',
-    backgroundColor: '#2a2a2a', // Dark button background to match other screens
+    borderColor: COLORS.gray300,
   },
-  pickerButtonActive: {
-    backgroundColor: '#4CAF50', // Green accent to match other screens
-    borderColor: '#4CAF50',
+  difficultyOptionSelected: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
-  pickerButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#cccccc', // Light gray text to match other screens
-  },
-  pickerButtonTextActive: {
-    color: '#ffffff', // White text when active
+  difficultyOptionText: {
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
+    color: COLORS.textPrimary,
   },
   modalButtons: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 20,
-    marginBottom: 20, // Added bottom margin to ensure buttons are visible
+    justifyContent: 'space-around',
+    marginTop: SPACING.sm,
   },
   modalButton: {
     flex: 1,
-    borderRadius: 12,
-    paddingVertical: 14,
-    marginHorizontal: 8,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.md,
+    alignItems: 'center',
   },
   cancelButton: {
-    backgroundColor: '#555555', // Dark gray to match other screens
-  },
-  saveButton: {
-    backgroundColor: '#4CAF50', // Green accent to match other screens
+    backgroundColor: COLORS.gray100,
+    borderWidth: 1,
+    borderColor: COLORS.gray300,
+    marginRight: SPACING.xs,
   },
   cancelButtonText: {
-    color: '#ffffff',
-    fontSize: 16,
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
     fontWeight: '600',
-    textAlign: 'center',
+    color: COLORS.textPrimary,
+  },
+  saveButton: {
+    backgroundColor: COLORS.primary,
+    marginLeft: SPACING.xs,
   },
   saveButtonText: {
-    color: '#ffffff',
-    fontSize: 16,
+    fontSize: TYPOGRAPHY.bodySmall.fontSize,
     fontWeight: '600',
-    textAlign: 'center',
+    color: COLORS.textInverse,
   },
-  imageSelectorButton: {
-    backgroundColor: '#4CAF50', // Green accent to match other screens
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
+  imageContainer: {
     alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  imageSelectorButtonText: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  selectedImageContainer: {
+    justifyContent: 'center',
+    marginBottom: SPACING.md,
+    borderRadius: BORDER_RADIUS.lg,
+    overflow: 'hidden',
     position: 'relative',
-    width: '100%',
-    height: 100,
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#2a2a2a', // Dark background to match other screens
-    marginBottom: 16,
   },
-  selectedImage: {
+  herbImage: {
     width: '100%',
-    height: '100%',
+    height: 200,
+    borderRadius: BORDER_RADIUS.md,
   },
-  removeImageButton: {
+  zoomHint: {
     position: 'absolute',
-    top: 5,
-    right: 5,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 10,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-  },
-  removeImageButtonText: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  imagePickerContent: {
-    backgroundColor: '#333333', // Dark background to match other screens
-    borderRadius: 20,
-    padding: 24,
-    width: '90%',
-    maxHeight: '90%', // Increased from 80% to 90%
-  },
-  imagePickerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#ffffff', // White text to match other screens
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  imageGrid: {
+    bottom: SPACING.sm,
+    right: SPACING.sm,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: BORDER_RADIUS.full,
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-around',
-    marginBottom: 30, // Increased from 20 to 30 for better spacing
-  },
-  imageOption: {
-    width: width * 0.3, // Adjust as needed for grid layout
-    height: width * 0.3, // Adjust as needed for grid layout
-    marginVertical: 10,
-    borderRadius: 12,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#555555',
-    backgroundColor: '#2a2a2a', // Dark background to match other screens
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: SPACING.xs,
+    paddingHorizontal: SPACING.sm,
   },
-  imageOptionImage: {
+  zoomHintText: {
+    color: COLORS.textInverse,
+    fontSize: TYPOGRAPHY.caption.fontSize,
+    marginLeft: 4,
+  },
+  fullscreenContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fullscreenCloseButton: {
+    position: 'absolute',
+    top: 40,
+    right: 20,
+    zIndex: 10,
+  },
+  fullscreenImageWrapper: {
+    width: Dimensions.get('window').width,
+    height: Dimensions.get('window').height * 0.7,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fullscreenImage: {
     width: '100%',
     height: '100%',
   },
-  customImageOption: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2a2a2a', // Dark background to match other screens
+  fullscreenBackButton: {
+    position: 'absolute',
+    bottom: 40,
+    backgroundColor: COLORS.primary,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    borderRadius: BORDER_RADIUS.full,
   },
-  customImageText: {
-    fontSize: 14,
+  fullscreenButtonText: {
+    color: COLORS.textInverse,
+    fontSize: TYPOGRAPHY.body.fontSize,
     fontWeight: '600',
-    color: '#cccccc', // Light gray text to match other screens
-  },
-  imageOptionName: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#ffffff', // White text to match other screens
-    textAlign: 'center',
-    marginTop: 5,
-  },
-  closeImagePickerButton: {
-    backgroundColor: '#4CAF50', // Green accent to match other screens
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    alignItems: 'center',
-  },
-  closeImagePickerButtonText: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  detailedStats: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-around',
-    marginBottom: 12,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 4,
-  },
-  detailLabel: {
-    fontSize: 12,
-    color: '#cccccc', // Light gray text to match other screens
-    marginRight: 8,
-  },
-  detailValue: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#ffffff', // White text to match other screens
-  },
-  nutritionalPreview: {
-    marginTop: 12,
-  },
-  nutritionalLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#cccccc', // Light gray text to match other screens
-    marginBottom: 4,
-  },
-  nutritionalValue: {
-    fontSize: 14,
-    color: '#ffffff', // White text to match other screens
-  },
-  detailSection: {
-    marginBottom: 12,
-    paddingBottom: 8,
-  },
-  detailSectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#4CAF50', // Green accent for titles
-    marginBottom: 8,
-  },
-  detailText: {
-    fontSize: 14,
-    color: '#cccccc', // Light gray text to match other screens
-    marginBottom: 4,
-    lineHeight: 20,
   },
 });

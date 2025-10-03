@@ -21,7 +21,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1e293b"
-      }
+      },
+      "package": "com.vladkour.galwaysunsprouts"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,6 +32,10 @@
       "eas": {
         "projectId": "b2e362d9-d9c3-4603-ac64-e285cc9925c3"
       }
-    }
+    },
+    "sdkVersion": "54.0.0",
+    "plugins": [
+      "expo-asset"
+    ]
   }
 }
